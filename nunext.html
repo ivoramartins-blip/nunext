@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nunext - Tira uma senha para seres o próximo a falar com o Nuno</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background:#f2f4f8;
+padding:20px;
+}
+
+button{
+width:100%;
+padding:15px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+.criativos{background:#ff8c2a;color:white;}
+.accounts{background:#2a7de1;color:white;}
+.outros{background:#3aa655;color:white;}
+
+.ticket{
+font-size:55px;
+margin:20px;
+}
+
+.panel{
+margin-top:30px;
+padding:20px;
+background:white;
+border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Nunext</h1>
+<p>Tira uma senha para seres o próximo a falar com o Nuno</p>
+
+<input id="name" placeholder="O teu nome">
+
+<button class="criativos" onclick="getTicket('C')">Criativos</button>
+<button class="accounts" onclick="getTicket('A')">Accounts</button>
+<button class="outros" onclick="getTicket('O')">Outros</button>
+
+<div id="ticket"></div>
+
+<div class="panel">
+
+<h2>Painel do Nuno</h2>
+
+<p>Criativos: <span id="currentC">0</span></p>
+<button onclick="next('C')">Próxima</button>
+
+<p>Accounts: <span id="currentA">0</span></p>
+<button onclick="next('A')">Próxima</button>
+
+<p>Outros: <span id="currentO">0</span></p>
+<button onclick="next('O')">Próxima</button>
+
+</div>
+
+<script>
+
+const firebaseConfig = {
+apiKey: "SUA_KEY",
+authDomain: "nunext.firebaseapp.com",
+databaseURL: "https://nunext-default-rtdb.firebaseio.com",
+projectId: "nunext",
+}
+
+firebase.initializeApp(firebaseConfig)
+
+const db = firebase.database()
+
+function getTicket(type){
+
+db.ref("queue/"+type).transaction(n => (n||0)+1)
+
+.then(result => {
+
+let number = result.snapshot.val()
+
+document.getElementById("ticket").innerHTML =
+"<div class='ticket'>"+type+number+"</div>"
+
+})
+
+}
+
+function next(type){
+
+db.ref("current/"+type).transaction(n => (n||0)+1)
+
+}
+
+db.ref("current").on("value", snapshot => {
+
+let data = snapshot.val() || {}
+
+document.getElementById("currentC").innerText = data.C || 0
+document.getElementById("currentA").innerText = data.A || 0
+document.getElementById("currentO").innerText = data.O || 0
+
+})
+
+</script>
+
+</body>
+</html>
